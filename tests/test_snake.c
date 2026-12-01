@@ -124,6 +124,72 @@ void test_change_direction_blocks_right_to_left(void)
     TEST_ASSERT_EQUAL_INT(0, snake.directionY);
 }
 
+void test_simultaneous_down_and_left_does_not_reverse_right_movement(void)
+{
+    Snake snake = {
+        400,
+        250,
+        20,
+        1,
+        0
+    };
+
+    // Simulate DOWN and LEFT being pressed simultaneously
+    ProcessDirectionInput(
+        &snake,
+        0,  // UP not pressed
+        1,  // DOWN pressed
+        1,  // LEFT pressed
+        0   // RIGHT not pressed
+    );
+
+    // Verify the snake did not reverse direction
+    TEST_ASSERT_FALSE(
+        snake.directionX == -1 &&
+        snake.directionY == 0
+    );
+
+    // Verify the snake turned DOWN
+    TEST_ASSERT_EQUAL_INT(0, snake.directionX);
+    TEST_ASSERT_EQUAL_INT(1, snake.directionY);
+}
+
+void test_simultaneous_up_and_left_selects_up(void)
+{
+    Snake snake = {
+        400, 250, 20, 1, 0
+    };
+
+    ProcessDirectionInput(
+        &snake,
+        1,  // UP
+        0,  // DOWN
+        1,  // LEFT
+        0   // RIGHT
+    );
+
+    TEST_ASSERT_EQUAL_INT(0, snake.directionX);
+    TEST_ASSERT_EQUAL_INT(-1, snake.directionY);
+}
+
+void test_simultaneous_left_and_right_blocks_reversal(void)
+{
+    Snake snake = {
+        400, 250, 20, 1, 0
+    };
+
+    ProcessDirectionInput(
+        &snake,
+        0,  // UP
+        0,  // DOWN
+        1,  // LEFT
+        1   // RIGHT
+    );
+
+    TEST_ASSERT_EQUAL_INT(1, snake.directionX);
+    TEST_ASSERT_EQUAL_INT(0, snake.directionY);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -135,9 +201,11 @@ int main(void)
 
     RUN_TEST(test_change_direction_right_to_down);
     RUN_TEST(test_change_direction_right_to_up);
-
     RUN_TEST(test_change_direction_blocks_right_to_left);
-
+    
+    RUN_TEST(test_simultaneous_down_and_left_does_not_reverse_right_movement);
+    RUN_TEST(test_simultaneous_up_and_left_selects_up);
+    RUN_TEST(test_simultaneous_left_and_right_blocks_reversal);
 
     return UNITY_END();
 }

@@ -28,26 +28,14 @@ int main(void)
     // Main game loop
     while (!WindowShouldClose()){
 
-        // Handle keyboard input
-        if (IsKeyDown(KEY_UP))
-        {
-            ChangeSnakeDirection(&snake, 0, -1);
-        }
-
-        if (IsKeyDown(KEY_DOWN))
-        {
-            ChangeSnakeDirection(&snake, 0, 1);
-        }
-
-        if (IsKeyDown(KEY_LEFT))
-        {
-            ChangeSnakeDirection(&snake, -1, 0);
-        }
-
-        if (IsKeyDown(KEY_RIGHT))
-        {
-            ChangeSnakeDirection(&snake, 1, 0);
-        }
+        // Capture keyboard input and process one direction request
+        ProcessDirectionInput(
+            &snake,
+            IsKeyDown(KEY_UP),
+            IsKeyDown(KEY_DOWN),
+            IsKeyDown(KEY_LEFT),
+            IsKeyDown(KEY_RIGHT)
+        );
 
         // Add the time since the last frame to the move timer
         moveTimer += GetFrameTime();

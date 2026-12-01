@@ -14,4 +14,13 @@ typedef struct
 void MoveSnake(Snake *snake);
 void ChangeSnakeDirection(Snake *snake, int newDirectionX, int newDirectionY);
 
+void ProcessDirectionInput(
+    Snake *snake,
+    int upPressed,
+    int downPressed,
+    int leftPressed,
+    int rightPressed
+);
+
+
 #endif

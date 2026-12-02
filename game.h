@@ -2,10 +2,12 @@
 #define GAME_H
 
 #include "snake.h"
+#include "rng.h"
 
 // Engine state shared by graphical and headless clients.
 typedef struct {
     Snake snake;
+    RandomGenerator rng;
     int width;
     int height;
     unsigned int tick;
@@ -13,6 +15,7 @@ typedef struct {
 
 void InitializeGame(GameState *game);
 void UpdateGame(GameState *game);
+void InitializeGameWithSeed(GameState *game, uint32_t seed);
 
 // Accepts directional input independently of raylib.
 void ProcessGameInput(

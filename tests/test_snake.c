@@ -1,6 +1,7 @@
 #include "unity.h"
 #include "snake.h"
 #include "game.h"
+#include "rng.h"
 
 void setUp(void){}
 
@@ -300,7 +301,6 @@ void test_StepGame_identical_inputs_produce_identical_states(void)
     }
 }
 
-
 void test_StepGame_advances_exactly_one_tick(void)
 {
     GameState game;
@@ -324,6 +324,102 @@ void test_StepGame_advances_exactly_one_tick(void)
 
     TEST_ASSERT_EQUAL_UINT(3, game.tick);
     TEST_ASSERT_EQUAL_INT(460, game.snake.x);
+}
+
+
+void test_RandomGenerator_same_seed_produces_same_sequence(void)
+{
+    RandomGenerator rngA;
+    RandomGenerator rngB;
+
+    InitializeRandom(&rngA, 12345);
+    InitializeRandom(&rngB, 12345);
+
+    // Identical seeds must generate identical sequences.
+    for (int i = 0; i < 10; i++)
+    {
+        uint32_t valueA = NextRandom(&rngA);
+        uint32_t valueB = NextRandom(&rngB);
+
+        TEST_ASSERT_EQUAL_UINT32(valueA, valueB);
+    }
+}
+
+void test_RandomGenerator_different_seeds_produce_different_values(void)
+{
+    RandomGenerator rngA;
+    RandomGenerator rngB;
+
+    InitializeRandom(&rngA, 12345);
+    InitializeRandom(&rngB, 67890);
+
+    uint32_t valueA = NextRandom(&rngA);
+    uint32_t valueB = NextRandom(&rngB);
+
+    TEST_ASSERT_NOT_EQUAL(valueA, valueB);
+}
+
+void test_RandomGenerator_zero_seed_is_handled(void)
+{
+    RandomGenerator rng;
+
+    InitializeRandom(&rng, 0);
+
+    // The generator must never remain in the zero state.
+    TEST_ASSERT_NOT_EQUAL(0, rng.state);
+
+    uint32_t value = NextRandom(&rng);
+
+    TEST_ASSERT_NOT_EQUAL(0, value);
+}
+
+
+void test_InitializeGameWithSeed_sets_rng_state(void)
+{
+    GameState game;
+
+    InitializeGameWithSeed(&game, 12345);
+
+    TEST_ASSERT_EQUAL_UINT32(12345, game.rng.state);
+    TEST_ASSERT_EQUAL_UINT(0, game.tick);
+    TEST_ASSERT_EQUAL_INT(400, game.snake.x);
+    TEST_ASSERT_EQUAL_INT(250, game.snake.y);
+}
+
+void test_RandomGenerator_produces_known_sequence(void)
+{
+    RandomGenerator rng;
+
+    InitializeRandom(&rng, 1);
+
+    uint32_t first = NextRandom(&rng);
+    uint32_t second = NextRandom(&rng);
+    uint32_t third = NextRandom(&rng);
+
+    TEST_ASSERT_EQUAL_UINT32(270369U, first);
+    TEST_ASSERT_EQUAL_UINT32(67634689U, second);
+    TEST_ASSERT_EQUAL_UINT32(2647435461U, third);
+}
+
+void test_GameState_same_seed_produces_same_random_sequence(void)
+{
+    GameState gameA;
+    GameState gameB;
+
+    InitializeGameWithSeed(&gameA, 12345);
+    InitializeGameWithSeed(&gameB, 12345);
+
+    for (int i = 0; i < 10; i++)
+    {
+        uint32_t valueA = NextRandom(&gameA.rng);
+        uint32_t valueB = NextRandom(&gameB.rng);
+
+        TEST_ASSERT_EQUAL_UINT32(valueA, valueB);
+        TEST_ASSERT_EQUAL_UINT32(gameA.rng.state, gameB.rng.state);
+    }
+
+    TEST_ASSERT_EQUAL_UINT(0, gameA.tick);
+    TEST_ASSERT_EQUAL_UINT(0, gameB.tick);
 }
 
 int main(void)
@@ -350,6 +446,14 @@ int main(void)
 
     RUN_TEST(test_StepGame_identical_inputs_produce_identical_states);
     RUN_TEST(test_StepGame_advances_exactly_one_tick);
+
+    RUN_TEST(test_RandomGenerator_same_seed_produces_same_sequence);
+    RUN_TEST(test_RandomGenerator_different_seeds_produce_different_values);
+    RUN_TEST(test_RandomGenerator_zero_seed_is_handled);
+
+    RUN_TEST(test_InitializeGameWithSeed_sets_rng_state);
+    RUN_TEST(test_RandomGenerator_produces_known_sequence);
+    RUN_TEST(test_GameState_same_seed_produces_same_random_sequence);
 
     return UNITY_END();
 }

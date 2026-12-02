@@ -1,6 +1,9 @@
 
 #include "raylib.h"
 #include "snake.h"
+#include "game.h"
+
+/** handles keyboard polling, frame timing, and drawing */
 
 int main(void)
 {
@@ -9,13 +12,8 @@ int main(void)
     int screenHeight = 600;
 
     // Create the snake
-    Snake snake = {
-        400,  // x
-        250,  // y
-        20,   // size
-        1,    // directionX
-        0     // directionY
-    };
+    GameState game;
+    InitializeGame(&game);
 
     // Control how often the snake moves (in seconds)
     float moveTimer = 0.0f;
@@ -29,8 +27,8 @@ int main(void)
     while (!WindowShouldClose()){
 
         // Capture keyboard input and process one direction request
-        ProcessDirectionInput(
-            &snake,
+        ProcessGameInput(
+            &game,
             IsKeyDown(KEY_UP),
             IsKeyDown(KEY_DOWN),
             IsKeyDown(KEY_LEFT),
@@ -43,7 +41,7 @@ int main(void)
         // Move the snake only if the move timer exceeds the move interval
         if (moveTimer >= moveInterval)
         {
-            MoveSnake(&snake);
+            UpdateGame(&game);
 
             moveTimer = 0.0f;
         }
@@ -55,10 +53,10 @@ int main(void)
 
         // Draw the snake
         DrawRectangle(
-            snake.x,
-            snake.y,
-            snake.size,
-            snake.size,
+            game.snake.x,
+            game.snake.y,
+            game.snake.size,
+            game.snake.size,
             GREEN
         );
 

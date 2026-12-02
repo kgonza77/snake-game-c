@@ -17,6 +17,7 @@ FetchContent_MakeAvailable(unity)
 add_executable(snake
     main.c
     snake.c
+    game.c
 )
 
 target_link_libraries(snake PRIVATE raylib)
@@ -24,6 +25,7 @@ target_link_libraries(snake PRIVATE raylib)
 add_executable(snake_tests
     tests/test_snake.c
     snake.c
+    game.c
 )
 
 target_include_directories(snake_tests PRIVATE

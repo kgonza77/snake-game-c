@@ -1,13 +1,10 @@
 #include "unity.h"
 #include "snake.h"
+#include "game.h"
 
-void setUp(void)
-{
-}
+void setUp(void){}
 
-void tearDown(void)
-{
-}
+void tearDown(void){}
 
 // Snake movement tests
 void test_move_snake_right(void)
@@ -190,6 +187,74 @@ void test_simultaneous_left_and_right_blocks_reversal(void)
     TEST_ASSERT_EQUAL_INT(0, snake.directionY);
 }
 
+//checks whether InitializeGame() creates the expected starting state
+void test_InitializeGame_sets_initial_state(void)
+{
+    GameState game;
+
+    InitializeGame(&game);
+
+    TEST_ASSERT_EQUAL_INT(800, game.width);
+    TEST_ASSERT_EQUAL_INT(600, game.height);
+    TEST_ASSERT_EQUAL_UINT(0, game.tick);
+
+    TEST_ASSERT_EQUAL_INT(400, game.snake.x);
+    TEST_ASSERT_EQUAL_INT(250, game.snake.y);
+    TEST_ASSERT_EQUAL_INT(20, game.snake.size);
+
+    TEST_ASSERT_EQUAL_INT(1, game.snake.directionX);
+    TEST_ASSERT_EQUAL_INT(0, game.snake.directionY);
+}
+
+// checks whether one call to UpdateGame() moves the snake exactly one grid cell to the right and increments the tick counter
+void test_UpdateGame_advances_one_tick(void)
+{
+    GameState game;
+
+    InitializeGame(&game);
+    UpdateGame(&game);
+
+    TEST_ASSERT_EQUAL_UINT(1, game.tick);
+    TEST_ASSERT_EQUAL_INT(420, game.snake.x);
+    TEST_ASSERT_EQUAL_INT(250, game.snake.y);
+}
+
+
+void test_UpdateGame_multiple_ticks_are_predictable(void)
+{
+    GameState game;
+
+    InitializeGame(&game);
+
+    UpdateGame(&game);
+    UpdateGame(&game);
+    UpdateGame(&game);
+
+    TEST_ASSERT_EQUAL_UINT(3, game.tick);
+    TEST_ASSERT_EQUAL_INT(460, game.snake.x);
+    TEST_ASSERT_EQUAL_INT(250, game.snake.y);
+}
+
+// This test verifies the entire engine API sequence
+void test_ProcessGameInput_changes_direction(void)
+{
+    GameState game;
+
+    InitializeGame(&game);
+
+    // Turn upward from the initial rightward direction.
+    ProcessGameInput(&game, 1, 0, 0, 0);
+
+    TEST_ASSERT_EQUAL_INT(0, game.snake.directionX);
+    TEST_ASSERT_EQUAL_INT(-1, game.snake.directionY);
+
+    UpdateGame(&game);
+
+    TEST_ASSERT_EQUAL_UINT(1, game.tick);
+    TEST_ASSERT_EQUAL_INT(400, game.snake.x);
+    TEST_ASSERT_EQUAL_INT(230, game.snake.y);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -206,6 +271,11 @@ int main(void)
     RUN_TEST(test_simultaneous_down_and_left_does_not_reverse_right_movement);
     RUN_TEST(test_simultaneous_up_and_left_selects_up);
     RUN_TEST(test_simultaneous_left_and_right_blocks_reversal);
+
+    RUN_TEST(test_InitializeGame_sets_initial_state);
+    RUN_TEST(test_UpdateGame_advances_one_tick);
+    RUN_TEST(test_UpdateGame_multiple_ticks_are_predictable);
+    RUN_TEST(test_ProcessGameInput_changes_direction);
 
     return UNITY_END();
 }

@@ -22,13 +22,7 @@ void UpdateGame(GameState *game)
     game->tick++;
 }
 
-void ProcessGameInput(
-    GameState *game,
-    int upPressed,
-    int downPressed,
-    int leftPressed,
-    int rightPressed
-)
+void ProcessGameInput(GameState *game, int upPressed, int downPressed, int leftPressed, int rightPressed)
 {
     ProcessDirectionInput(
         &game->snake,
@@ -37,4 +31,16 @@ void ProcessGameInput(
         leftPressed,
         rightPressed
     );
+}
+
+void StepGame(GameState *game, int upPressed, int downPressed, int leftPressed, int rightPressed)
+{
+    ProcessGameInput(
+        game,
+        upPressed,
+        downPressed,
+        leftPressed,
+        rightPressed
+    );
+    UpdateGame(game);
 }

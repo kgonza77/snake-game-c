@@ -255,6 +255,77 @@ void test_ProcessGameInput_changes_direction(void)
     TEST_ASSERT_EQUAL_INT(230, game.snake.y);
 }
 
+// This test verifies that the same inputs produce the same states
+void test_StepGame_identical_inputs_produce_identical_states(void)
+{
+    GameState gameA;
+    GameState gameB;
+
+    InitializeGame(&gameA);
+    InitializeGame(&gameB);
+
+    // Each row represents one simulation tick.
+    int inputs[4][4] = {
+        {1, 0, 0, 0},  // Up
+        {0, 0, 1, 0},  // Left
+        {0, 1, 0, 0},  // Down
+        {0, 0, 0, 1}   // Right
+    };
+
+    for (int tick = 0; tick < 4; tick++)
+    {
+        StepGame(
+            &gameA,
+            inputs[tick][0],
+            inputs[tick][1],
+            inputs[tick][2],
+            inputs[tick][3]
+        );
+
+        StepGame(
+            &gameB,
+            inputs[tick][0],
+            inputs[tick][1],
+            inputs[tick][2],
+            inputs[tick][3]
+        );
+
+        TEST_ASSERT_EQUAL_UINT(gameA.tick, gameB.tick);
+        TEST_ASSERT_EQUAL_INT(gameA.snake.x, gameB.snake.x);
+        TEST_ASSERT_EQUAL_INT(gameA.snake.y, gameB.snake.y);
+        TEST_ASSERT_EQUAL_INT(gameA.snake.directionX, gameB.snake.directionX);
+        TEST_ASSERT_EQUAL_INT(gameA.snake.directionY, gameB.snake.directionY);
+
+        TEST_ASSERT_EQUAL_UINT((unsigned int)(tick + 1), gameA.tick);
+    }
+}
+
+
+void test_StepGame_advances_exactly_one_tick(void)
+{
+    GameState game;
+
+    InitializeGame(&game);
+
+    TEST_ASSERT_EQUAL_UINT(0, game.tick);
+
+    // Advance without changing the snake's direction.
+    StepGame(&game, 0, 0, 0, 0);
+
+    TEST_ASSERT_EQUAL_UINT(1, game.tick);
+    TEST_ASSERT_EQUAL_INT(420, game.snake.x);
+
+    StepGame(&game, 0, 0, 0, 0);
+
+    TEST_ASSERT_EQUAL_UINT(2, game.tick);
+    TEST_ASSERT_EQUAL_INT(440, game.snake.x);
+
+    StepGame(&game, 0, 0, 0, 0);
+
+    TEST_ASSERT_EQUAL_UINT(3, game.tick);
+    TEST_ASSERT_EQUAL_INT(460, game.snake.x);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -276,6 +347,9 @@ int main(void)
     RUN_TEST(test_UpdateGame_advances_one_tick);
     RUN_TEST(test_UpdateGame_multiple_ticks_are_predictable);
     RUN_TEST(test_ProcessGameInput_changes_direction);
+
+    RUN_TEST(test_StepGame_identical_inputs_produce_identical_states);
+    RUN_TEST(test_StepGame_advances_exactly_one_tick);
 
     return UNITY_END();
 }

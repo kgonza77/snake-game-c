@@ -1,5 +1,7 @@
 #include "snake.h"
 
+/*handles movement and direction changes*/
+
 void MoveSnake(Snake *snake)
 {
     snake->x += snake->directionX * snake->size;

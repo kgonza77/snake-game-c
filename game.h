@@ -1,0 +1,26 @@
+#ifndef GAME_H
+#define GAME_H
+
+#include "snake.h"
+
+// Engine state shared by graphical and headless clients.
+typedef struct {
+    Snake snake;
+    int width;
+    int height;
+    unsigned int tick;
+} GameState;
+
+void InitializeGame(GameState *game);
+void UpdateGame(GameState *game);
+
+// Accepts directional input independently of raylib.
+void ProcessGameInput(
+    GameState *game,
+    int upPressed,
+    int downPressed,
+    int leftPressed,
+    int rightPressed
+);
+
+#endif

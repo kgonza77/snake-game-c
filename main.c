@@ -19,6 +19,12 @@ int main(void)
     float moveTimer = 0.0f;
     float moveInterval = 0.2f; // Move every 0.2 seconds
 
+    // Store directional input until the next simulation tick.
+    int pendingUp = 0;
+    int pendingDown = 0;
+    int pendingLeft = 0;
+    int pendingRight = 0;
+
     // Create the game window
     InitWindow(screenWidth, screenHeight, "Snake Game");
     SetTargetFPS(60);
@@ -26,25 +32,57 @@ int main(void)
     // Main game loop
     while (!WindowShouldClose()){
 
-        // Capture keyboard input and process one direction request
-        ProcessGameInput(
-            &game,
-            IsKeyDown(KEY_UP),
-            IsKeyDown(KEY_DOWN),
-            IsKeyDown(KEY_LEFT),
-            IsKeyDown(KEY_RIGHT)
-        );
+        // Remember the most recent directional keypress.
+        if (IsKeyPressed(KEY_UP))
+        {
+            pendingUp = 1;
+            pendingDown = 0;
+            pendingLeft = 0;
+            pendingRight = 0;
+        }
+        else if (IsKeyPressed(KEY_DOWN))
+        {
+            pendingUp = 0;
+            pendingDown = 1;
+            pendingLeft = 0;
+            pendingRight = 0;
+        }
+        else if (IsKeyPressed(KEY_LEFT))
+        {
+            pendingUp = 0;
+            pendingDown = 0;
+            pendingLeft = 1;
+            pendingRight = 0;
+        }
+        else if (IsKeyPressed(KEY_RIGHT))
+        {
+            pendingUp = 0;
+            pendingDown = 0;
+            pendingLeft = 0;
+            pendingRight = 1;
+        }
 
-        // Add the time since the last frame to the move timer
         moveTimer += GetFrameTime();
 
-        // Move the snake only if the move timer exceeds the move interval
         if (moveTimer >= moveInterval)
         {
-            UpdateGame(&game);
+            // Consume one buffered direction per simulation tick.
+            StepGame(
+                &game,
+                pendingUp,
+                pendingDown,
+                pendingLeft,
+                pendingRight
+            );
+
+            pendingUp = 0;
+            pendingDown = 0;
+            pendingLeft = 0;
+            pendingRight = 0;
 
             moveTimer = 0.0f;
         }
+
 
         BeginDrawing();
 

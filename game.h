@@ -23,4 +23,13 @@ void ProcessGameInput(
     int rightPressed
 );
 
+// Applies one input and advances the engine by exactly one tick.
+void StepGame(
+    GameState *game,
+    int upPressed,
+    int downPressed,
+    int leftPressed,
+    int rightPressed
+);
+
 #endif
